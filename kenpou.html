@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本国憲法 暗記クイズ</title>
+
+<style>
+  body {
+    font-family: sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 20px;
+    color: #263445;
+  }
+
+  .container {
+    max-width: 650px;
+    margin: 30px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px #0001;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 25px;
+    color: #244b75;
+  }
+
+  .sub {
+    text-align: center;
+    color: #64748b;
+  }
+
+  .info {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+    font-weight: bold;
+  }
+
+  .progress {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  #bar {
+    height: 100%;
+    width: 0%;
+    background: #3b82f6;
+    transition: width .3s;
+  }
+
+  .question {
+    background: #eff6ff;
+    padding: 25px 15px;
+    border-radius: 12px;
+    text-align: center;
+    margin: 25px 0;
+  }
+
+  .article {
+    font-size: 32px;
+    font-weight: bold;
+    color: #2563eb;
+  }
+
+  .choices {
+    display: grid;
+    gap: 12px;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 16px;
+    transition: .2s;
+  }
+
+  .choice {
+    background: #f1f5f9;
+    text-align: left;
+    color: #263445;
+  }
+
+  .choice:hover:not(:disabled) {
+    background: #dbeafe;
+  }
+
+  .choice:disabled {
+    cursor: default;
+    opacity: 1;
+  }
+
+  .correct {
+    background: #bbf7d0 !important;
+  }
+
+  .wrong {
+    background: #fecaca !important;
+  }
+
+  #feedback {
+    display: none;
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #f8fafc;
+    line-height: 1.8;
+  }
+
+  #next {
+    display: none;
+    width: 100%;
+    margin-top: 20px;
+    background: #2563eb;
+    color: white;
+  }
+
+  .main-btn {
+    width: 100%;
+    background: #2563eb;
+    color: white;
+    margin-top: 12px;
+  }
+
+  .secondary {
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  #result {
+    display: none;
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  .score {
+    font-size: 38px;
+    font-weight: bold;
+    color: #2563eb;
+  }
+
+  #reviewList {
+    text-align: left;
+    margin-top: 20px;
+  }
+
+  .review-item {
+    background: #f1f5f9;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+  }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📚 日本国憲法 暗記クイズ</h1>
+<p class="sub">第13条〜第40条の重要条文を覚えよう！</p>
+
+<div id="game">
+
+  <div class="info">
+    <span id="count">第1問 / 17問</span>
+    <span id="score">正解：0問</span>
+  </div>
+
+  <div class="progress">
+    <div id="bar"></div>
+  </div>
+
+  <div class="question">
+    <div class="article" id="article">第13条</div>
+    <p>この条文が定めている内容はどれ？</p>
+  </div>
+
+  <div class="choices" id="choices"></div>
+
+  <div id="feedback"></div>
+
+  <button id="next" onclick="nextQuestion()">次の問題へ →</button>
+
+</div>
+
+<div id="result">
+  <h2>🎉 クイズ終了！</h2>
+  <p>今回の結果</p>
+  <div class="score" id="finalScore">0 / 17</div>
+  <p id="percentage"></p>
+
+  <div id="reviewList"></div>
+
+  <button class="main-btn" onclick="startQuiz(false)">
+    もう一度挑戦する
+  </button>
+
+  <button class="main-btn secondary" onclick="startQuiz(true)">
+    間違えた問題だけ復習する
+  </button>
+</div>
+
+</div>
+
+<script>
+
+// 問題データ
+const questions = [
+
+{
+  article: 13,
+  choices: [
+    "幸福追求権",
+    "法の下の平等",
+    "思想及び良心の自由",
+    "学問の自由"
+  ],
+  answer: 0,
+  explanation: "すべての人は個人として尊重される。生命・自由・幸福追求に対する権利は、公共の福祉に反しない限り最大限尊重される。"
+},
+
+{
+  article: 14,
+  choices: [
+    "信教の自由",
+    "法の下の平等",
+    "居住・移転の自由",
+    "表現の自由"
+  ],
+  answer: 1,
+  explanation: "すべての国民は法の下に平等であり、人種・信条・性別・社会的身分・門地による差別は禁止される。"
+},
+
+{
+  article: 19,
+  choices: [
+    "学問の自由",
+    "財産権",
+    "思想及び良心の自由",
+    "職業選択の自由"
+  ],
+  answer: 2,
+  explanation: "思想及び良心の自由は、これを侵してはならない。"
+},
+
+{
+  article: 20,
+  choices: [
+    "信教の自由",
+    "表現の自由",
+    "労働基本権",
+    "教育を受ける権利"
+  ],
+  answer: 0,
+  explanation: "信教の自由を保障し、国やその機関による宗教活動を禁止するなど、政教分離の原則を定めている。"
+},
+
+{
+  article: 21,
+  choices: [
+    "学問の自由",
+    "表現の自由",
+    "居住の自由",
+    "生存権"
+  ],
+  answer: 1,
+  explanation: "集会・結社・言論・出版などの表現の自由を保障する。検閲は禁止され、通信の秘密も保障される。"
+},
+
+{
+  article: 22,
+  choices: [
+    "財産権",
+    "労働者の団結権",
+    "職業選択の自由",
+    "裁判を受ける権利"
+  ],
+  answer: 2,
+  explanation: "公共の福祉に反しない限り、居住・移転及び職業選択の自由を保障する。外国への移住や国籍離脱の自由も定める。"
+},
+
+{
+  article: 23,
+  choices: [
+    "学問の自由",
+    "信教の自由",
+    "思想及び良心の自由",
+    "教育を受ける権利"
+  ],
+  answer: 0,
+  explanation: "学問の自由を保障する。"
+},
+
+{
+  article: 25,
+  choices: [
+    "労働基本権",
+    "生存権",
+    "財産権",
+    "法の下の平等"
+  ],
+  answer: 1,
+  explanation: "健康で文化的な最低限度の生活を営む権利を保障する。国には社会福祉・社会保障・公衆衛生の向上及び増進に努める義務がある。"
+},
+
+{
+  article: 26,
+  choices: [
+    "勤労の権利",
+    "裁判を受ける権利",
+    "教育を受ける権利",
+    "学問の自由"
+  ],
+  answer: 2,
+  explanation: "教育を受ける権利を保障する。保護する子に普通教育を受けさせる義務があり、義務教育は無償とする。"
+},
+
+{
+  article: 27,
+  choices: [
+    "勤労の権利と義務",
+    "労働者の団結権",
+    "財産権",
+    "表現の自由"
+  ],
+  answer: 0,
+  explanation: "すべての国民は勤労の権利を有し、義務を負う。賃金や労働時間などの基準は法律で定め、児童の酷使は禁止される。"
+},
+
+{
+  article: 28,
+  choices: [
+    "生存権",
+    "勤労の権利",
+    "教育を受ける権利",
+    "労働基本権"
+  ],
+  answer: 3,
+  explanation: "勤労者の団結する権利、団体交渉をする権利、団体行動をする権利を保障する。"
+},
+
+{
+  article: 29,
+  choices: [
+    "学問の自由",
+    "財産権",
+    "法の下の平等",
+    "信教の自由"
+  ],
+  answer: 1,
+  explanation: "財産権を保障する。財産権の内容は公共の福祉に適合するよう法律で定める。私有財産は正当な補償の下で公共のために用いることができる。"
+},
+
+{
+  article: 31,
+  choices: [
+    "裁判を受ける権利",
+    "刑事補償請求権",
+    "法定手続の保障",
+    "二重処罰の禁止"
+  ],
+  answer: 2,
+  explanation: "法律の定める手続によらなければ、生命・自由を奪われたり、刑罰を科されたりしないという適正手続の保障。"
+},
+
+{
+  article: 32,
+  choices: [
+    "裁判を受ける権利",
+    "黙秘権",
+    "思想及び良心の自由",
+    "財産権"
+  ],
+  answer: 0,
+  explanation: "何人も、裁判所において裁判を受ける権利を奪われない。"
+},
+
+{
+  article: 38,
+  choices: [
+    "遡及処罰の禁止",
+    "黙秘権",
+    "裁判を受ける権利",
+    "刑事補償請求権"
+  ],
+  answer: 1,
+  explanation: "自己に不利益な供述を強要されない。強制・拷問・脅迫による自白などは証拠にできず、自白だけでは有罪にできない。"
+},
+
+{
+  article: 39,
+  choices: [
+    "財産権の保障",
+    "刑事補償請求権",
+    "適正手続の保障",
+    "遡及処罰の禁止"
+  ],
+  answer: 3,
+  explanation: "実行時に適法だった行為について刑事責任を問われず、同一の犯罪について重ねて刑事責任を問われない。"
+},
+
+{
+  article: 40,
+  choices: [
+    "裁判を受ける権利",
+    "黙秘権",
+    "刑事補償請求権",
+    "法の下の平等"
+  ],
+  answer: 2,
+  explanation: "無罪の裁判を受けた人は、法律の定めるところにより国に補償を求めることができる。"
+}
+
+];
+
+// クイズの状態
+let quiz = [];
+let current = 0;
+let correct = 0;
+let mistakes = [];
+let answered = false;
+
+// 配列をシャッフル
+function shuffle(array) {
+  return [...array].sort(() => Math.random() - 0.5);
+}
+
+// クイズ開始
+function startQuiz(wrongOnly) {
+
+  quiz = wrongOnly
+    ? shuffle(mistakes)
+    : shuffle(questions);
+
+  if (quiz.length === 0) {
+    alert("復習する問題はありません！");
+    return;
+  }
+
+  current = 0;
+  correct = 0;
+  mistakes = [];
+
+  document.getElementById("game").style.display = "block";
+  document.getElementById("result").style.display = "none";
+
+  showQuestion();
+}
+
+// 問題表示
+function showQuestion() {
+
+  answered = false;
+
+  const q = quiz[current];
+
+  document.getElementById("count").textContent =
+    `第${current + 1}問 / ${quiz.length}問`;
+
+  document.getElementById("score").textContent =
+    `正解：${correct}問`;
+
+  document.getElementById("bar").style.width =
+    `${current / quiz.length * 100}%`;
+
+  document.getElementById("article").textContent =
+    `第${q.article}条`;
+
+  document.getElementById("feedback").style.display = "none";
+  document.getElementById("next").style.display = "none";
+
+  // 選択肢もランダムに並べ替える
+  const options = shuffle(
+    q.choices.map((text, index) => ({
+      text,
+      isCorrect: index === q.answer
+    }))
+  );
+
+  const area = document.getElementById("choices");
+  area.innerHTML = "";
+
+  options.forEach(option => {
+
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.textContent = option.text;
+
+    btn.onclick = () => checkAnswer(
+      btn,
+      option.isCorrect,
+      q,
+      area
+    );
+
+    area.appendChild(btn);
+  });
+}
+
+// 正誤判定
+function checkAnswer(button, isCorrect, q, area) {
+
+  if (answered) return;
+  answered = true;
+
+  const buttons = area.querySelectorAll("button");
+
+  buttons.forEach(btn => {
+    btn.disabled = true;
+
+    if (btn.textContent === q.choices[q.answer]) {
+      btn.classList.add("correct");
+    }
+  });
+
+  if (isCorrect) {
+    correct++;
+  } else {
+    button.classList.add("wrong");
+    mistakes.push(q);
+  }
+
+  document.getElementById("score").textContent =
+    `正解：${correct}問`;
+
+  const feedback = document.getElementById("feedback");
+  feedback.style.display = "block";
+
+  feedback.innerHTML = `
+    <strong style="font-size:20px;color:${isCorrect ? '#16a34a' : '#dc2626'}">
+      ${isCorrect ? '⭕ 正解！' : '❌ 不正解！'}
+    </strong>
+    <p><strong>第${q.article}条</strong></p>
+    <p>${q.explanation}</p>
+  `;
+
+  document.getElementById("next").style.display = "block";
+  document.getElementById("next").textContent =
+    current === quiz.length - 1 ? "結果を見る →" : "次の問題へ →";
+}
+
+// 次の問題
+function nextQuestion() {
+
+  current++;
+
+  if (current < quiz.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+// 結果表示
+function showResult() {
+
+  document.getElementById("game").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("bar").style.width = "100%";
+
+  const total = quiz.length;
+  const percent = Math.round(correct / total * 100);
+
+  document.getElementById("finalScore").textContent =
+    `${correct} / ${total}`;
+
+  document.getElementById("percentage").textContent =
+    `正答率：${percent}%`;
+
+  const list = document.getElementById("reviewList");
+
+  if (mistakes.length === 0) {
+    list.innerHTML = "<h3>🎊 全問正解！素晴らしい！</h3>";
+  } else {
+    list.innerHTML = `
+      <h3>間違えた問題：${mistakes.length}問</h3>
+      ${mistakes.map(q => `
+        <div class="review-item">
+          <strong>第${q.article}条</strong><br>
+          ${q.explanation}
+        </div>
+      `).join("")}
+    `;
+  }
+
+  const reviewButton = document.querySelector(
+    "#result button.secondary"
+  );
+
+  reviewButton.disabled = mistakes.length === 0;
+  reviewButton.style.opacity =
+    mistakes.length === 0 ? "0.5" : "1";
+}
+
+// 最初の起動
+startQuiz(false);
+
+</script>
+
+</body>
+</html>
